@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOVA — Siaran Langsung (Live)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b1b425e1258fffdb===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D54330',
+        'success': '#1E7E48',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#141413',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1C1C1A',
+        'light-on-primary-container': '#E5E2E0',
+        'light-secondary': '#B22A1A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDEA',
+        'light-on-secondary-container': '#640300',
+        'light-tertiary': '#464742',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9F6',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#FAF9F6',
+        'light-surface-dim': '#DBDAD7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F1',
+        'light-surface-container': '#EFEEEB',
+        'light-surface-container-high': '#E9E8E5',
+        'light-surface-container-highest': '#E3E2E0',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#E3E3DC',
+        'light-on-surface-variant': '#464742',
+        'light-outline': '#767872',
+        'light-outline-variant': '#C7C7C0',
+        'light-inverse-surface': '#2F312F',
+        'light-inverse-on-surface': '#F1F1EE',
+        'dark-primary': '#E5E2E0',
+        'dark-on-primary': '#141413',
+        'dark-primary-container': '#292A29',
+        'dark-on-primary-container': '#E5E2E0',
+        'dark-secondary': '#FFB4A7',
+        'dark-on-secondary': '#680300',
+        'dark-secondary-container': '#900E04',
+        'dark-on-secondary-container': '#FFDAD4',
+        'dark-tertiary': '#CAC5C5',
+        'dark-on-tertiary': '#313030',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E3E2E0',
+        'dark-surface': '#121412',
+        'dark-surface-dim': '#0D0F0D',
+        'dark-surface-bright': '#292A29',
+        'dark-surface-container-lowest': '#0D0F0D',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1F201E',
+        'dark-surface-container-high': '#292A29',
+        'dark-surface-container-highest': '#343533',
+        'dark-on-surface': '#E3E2E0',
+        'dark-surface-variant': '#464742',
+        'dark-on-surface-variant': '#C7C7C0',
+        'dark-outline': '#90918B',
+        'dark-outline-variant': '#464742',
+        'dark-inverse-surface': '#E3E2E0',
+        'dark-inverse-on-surface': '#2F312F',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Serif"', 'sans-serif'],
+        'headline': ['"Instrument Serif"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="relative min-h-screen max-w-[390px] mx-auto bg-dark-surface flex flex-col justify-between overflow-hidden">
+
+    <!-- Live Video Background -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrAzABCC066DI7YmgUdSBhIsHiWw12EJY4cIGCXTcaOsC6c3HJ1qbCjehrC1_w49-KyEmmg_y2c6cx4JLYgWbkZBv_k-yTfOu7KY6Z2wFLdyZ-1omiX37L6mi2f9vCuDiUhkSG3VHxlkEHT5XrVFs6WvNQQahDb0PnSAKkDS24PvjkKgA06rTapmDV0T3GkzRzmPjLw_WW5zEog0CVK_-ur48OwuGyVNMLbedPKfdPVIEDNVvMM09EApbmAftKs" alt="Sesi akustik langsung sinta.suara" class="absolute inset-0 w-full h-full object-cover" data-stitch-original-src="6312cb1e5a6f3563===../../images/live_studio_session.jpg">
+    <div class="absolute inset-0 bg-gradient-to-b from-dark-surface/70 via-transparent to-dark-surface/90 pointer-events-none"></div>
+
+    <!-- Top Live Host Header -->
+    <header class="relative z-10 px-gutter-lg pt-gutter-lg flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm rounded-full bg-dark-surface/75 pr-gutter-md pl-1 py-1">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBziJ131KofoApglYyv9nhMtmUNGn98EE5MOc5SRC1ROprOcZ9nhYE5K_1Us-X-TgT9XJkqi2p3UFvvxnlgZg9mDXD1EvObm2sJeBlsVADu8LFX24ssheTygpSzjG8BhYBaGhUkMORDmBifOVq0_PriNvppcWRo9WJv05UVwO2y3AqmCrGFfLRyBTqDfHUd9z0kxHcVTcTiEeENkDFh6YSHfts3PM-SDx-WLj4_FQXeAOdPl83t" alt="sinta.suara" class="w-8 h-8 rounded-full object-cover" data-stitch-original-src="ded307ab40ed2095===../../images/avatar_sinta.jpg">
+        <div class="flex flex-col">
+          <span class="font-label text-label-md text-light-on-primary" data-design-text-token="label-md">@sinta.suara</span>
+          <span class="font-mono text-mono-sm text-light-on-primary/80" data-design-text-token="mono-sm">+ @nadia.karya</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span class="rounded-full bg-light-secondary text-light-on-secondary px-2.5 py-1 font-mono text-mono-sm" data-design-text-token="mono-sm">LIVE</span>
+        <span class="inline-flex items-center gap-1 rounded-full bg-dark-surface/75 text-light-on-primary px-2.5 py-1 font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">
+          <span class="material-symbols-outlined text-[14px]">visibility</span>
+          1.248
+        </span>
+        <button type="button" aria-label="Tutup siaran" class="w-8 h-8 rounded-full bg-dark-surface/75 text-light-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom Live Comments & Interaction -->
+    <footer class="relative z-10 px-gutter-lg pb-gutter-lg flex flex-col gap-gutter-md">
+      <!-- Pinned Comment -->
+      <div class="rounded-md bg-dark-surface/80 border border-dark-outline-variant px-gutter-md py-2 flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[16px] text-dark-secondary">push_pin</span>
+          <span class="font-body text-body-sm text-light-on-primary" data-design-text-token="body-sm">Lagu baru &#34;Senja di Nusantara&#34; rilis Jumat ini!</span>
+        </div>
+        <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">MOD</span>
+      </div>
+
+      <!-- Scrolling Live Chat -->
+      <div class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC_rcTz-cCg-E8cw_jx8ClltzctT_rsm7wx4zQB4HP0MGX8-4vEyKerbssqtOGfy0CwREYImBQVGRS2X_b0QrsK2k6D23HgmQeOrQiUKd3oehr9JQ5w-Ooe64txBS20qQNIdZB7JwN22uDwMhb2l6VtAZD2nSaRpq551lkBQVHzGHZO_2VB67-U0IJ4-8v5YTzBQm8vafDZzwMonzcOMMLnVKSoX77Y6VvmPTC0eMsmi_APVA" alt="arya" class="w-6 h-6 rounded-full object-cover" data-stitch-original-src="8be279033d34a21a===../../images/avatar_arya.jpg">
+          <p class="font-body text-body-sm text-light-on-primary" data-design-text-token="body-sm">
+            <span class="font-label text-label-sm mr-1" data-design-text-token="label-sm">arya.lens</span>
+            Kualitas audionya jernih banget malam ini!
+          </p>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC9z-n9wX8buDFJyIaqN-vI465i7Y2fU1BYcHclP11oslZEH5JWsk15icGXVs_1JQxbK6n8o-19vfOdbG1-gnk-IEVsAD4x9143IpR8ahxwT0VCzGSQIEk8EvmVavSGgxW6hO1j5QtIcGGLX4Iu99vfwmcFytv-NqI6qaYH7VY0Xunk0LpgiN0xhw0XQHGTztaNs0ZKUkfVgnVHbdiqVXv3vnwLe53JFlX21cdFRYp97nThmPg" alt="bima" class="w-6 h-6 rounded-full object-cover" data-stitch-original-src="cb2a327abd1581f6===../../images/avatar_bima.jpg">
+          <p class="font-body text-body-sm text-light-on-primary" data-design-text-token="body-sm">
+            <span class="font-label text-label-sm mr-1" data-design-text-token="label-sm">bima.kopi</span>
+            Salam dari Kemang, lanjut terus sesinya.
+          </p>
+        </div>
+      </div>
+
+      <!-- Input & Guest Request -->
+      <div class="flex items-center gap-gutter-sm">
+        <input type="text" placeholder="Tulis komentar langsung..." class="flex-1 rounded-full border border-light-on-primary/40 bg-dark-surface/75 px-gutter-lg py-2 font-body text-body-md text-light-on-primary placeholder:text-light-on-primary/70">
+        <button type="button" aria-label="Minta gabung tamu" class="w-10 h-10 rounded-full bg-dark-surface/75 text-light-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">group_add</span>
+        </button>
+        <button type="button" aria-label="Kirim reaksi" class="w-10 h-10 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">favorite</span>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

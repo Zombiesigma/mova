@@ -1,0 +1,325 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public MOVA user profile stored in Firestore without PII such as email.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handle": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-z0-9._]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "maxLength": 80 },
+        "bio": { "type": "string", "maxLength": 300 },
+        "website": { "type": "string", "maxLength": 200 },
+        "avatar": { "type": "string", "maxLength": 500 },
+        "avatarAssetId": { "type": "string", "maxLength": 128 },
+        "verified": { "type": "boolean" },
+        "isPrivate": { "type": "boolean" },
+        "interests": { "type": "array", "description": "Up to 20 topic strings" },
+        "following": { "type": "object", "description": "Map of followed uid -> true" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "handle", "name", "isPrivate", "createdAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private PII record isolated from public user profiles.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UsernameLock": {
+      "title": "UsernameLock",
+      "description": "Unique lowercase handle reservation mapping handle to uid.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "handle": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-z0-9._]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "handle", "createdAt"]
+    },
+    "PostItem": {
+      "title": "PostItem",
+      "description": "Feed post or Reel with optional GitHub-backed media asset metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorHandle": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "verified": { "type": "boolean" },
+        "location": { "type": "string", "maxLength": 120 },
+        "audience": { "type": "string", "enum": ["Publik", "Pengikut", "Teman Dekat"] },
+        "mediaAsset": { "type": "object" },
+        "caption": { "type": "string", "maxLength": 2200 },
+        "kind": { "type": "string", "enum": ["photo", "text", "reel"] },
+        "audioLabel": { "type": "string", "maxLength": 120 },
+        "likes": { "type": "object" },
+        "reposts": { "type": "object" },
+        "bookmarks": { "type": "object" },
+        "viewsCount": { "type": "number" },
+        "allowComments": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorHandle", "authorName", "caption", "kind", "allowComments", "createdAt"]
+    },
+    "CommentItem": {
+      "title": "CommentItem",
+      "description": "Comment nested under a post document.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorHandle": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorHandle", "text", "createdAt"]
+    },
+    "StorySlide": {
+      "title": "StorySlide",
+      "description": "24-hour Story slide with optional poll.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorHandle": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "mediaAsset": { "type": "object" },
+        "location": { "type": "string", "maxLength": 120 },
+        "isCloseFriends": { "type": "boolean" },
+        "audioLabel": { "type": "string", "maxLength": 120 },
+        "caption": { "type": "string", "maxLength": 400 },
+        "poll": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "number" }
+      },
+      "required": ["authorUid", "authorHandle", "mediaAsset", "createdAt", "expiresAt"]
+    },
+    "MediaAssetRef": {
+      "title": "MediaAssetRef",
+      "description": "Metadata pointer for a file stored in GitHub repository.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "path": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "repo": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "branch": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "sha": { "type": "string", "maxLength": 128 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "downloadUrl": { "type": "string", "maxLength": 500 },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "size": { "type": "number" },
+        "kind": { "type": "string", "enum": ["image", "video", "audio", "file"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "path", "repo", "url", "mimeType", "fileName", "size", "kind", "createdAt"]
+    },
+    "CommunityItem": {
+      "title": "CommunityItem",
+      "description": "Public community or audio room.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "kind": { "type": "string", "enum": ["community", "audio"] },
+        "creatorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "creatorHandle": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "members": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "kind", "creatorUid", "creatorHandle", "members", "createdAt"]
+    },
+    "DmThread": {
+      "title": "DmThread",
+      "description": "Direct or group chat thread scoped to participants.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 260 },
+        "participantIds": { "type": "array" },
+        "participantUids": { "type": "object" },
+        "isGroup": { "type": "boolean" },
+        "name": { "type": "string", "maxLength": 80 },
+        "lastMessageText": { "type": "string", "maxLength": 500 },
+        "lastMessageAt": { "type": "number" },
+        "lastSenderUid": { "type": "string", "maxLength": 128 },
+        "unreadBy": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantIds", "participantUids", "lastMessageText", "lastMessageAt", "createdAt"]
+    },
+    "DmMessage": {
+      "title": "DmMessage",
+      "description": "Message inside a DM thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderHandle": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "type": { "type": "string", "enum": ["text", "voice", "photo", "video", "file"] },
+        "text": { "type": "string", "maxLength": 2000 },
+        "mediaAsset": { "type": "object" },
+        "duration": { "type": "string", "maxLength": 16 },
+        "readBy": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderUid", "senderHandle", "type", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Activity notification scoped to recipient uid.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["like", "comment", "follow", "mention", "live", "security"] },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorHandle": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "actorAvatar": { "type": "string", "maxLength": 500 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "actorUid", "actorHandle", "text", "read", "createdAt"]
+    },
+    "FollowRequest": {
+      "title": "FollowRequest",
+      "description": "Pending follow request targeting a private account.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "handle": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "avatar": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "handle", "name", "createdAt"]
+    },
+    "LiveRoom": {
+      "title": "LiveRoom",
+      "description": "Live broadcast room with viewer presence and likes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "hostUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "hostHandle": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "hostAvatar": { "type": "string", "maxLength": 500 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "active": { "type": "boolean" },
+        "viewers": { "type": "object" },
+        "pinnedComment": { "type": "string", "maxLength": 300 },
+        "likesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostUid", "hostHandle", "title", "active", "viewers", "likesCount", "createdAt"]
+    },
+    "LiveChatMsg": {
+      "title": "LiveChatMsg",
+      "description": "Chat message inside a live room.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorHandle": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorHandle", "text", "createdAt"]
+    },
+    "ModerationItem": {
+      "title": "ModerationItem",
+      "description": "Moderation report item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["post", "comment", "user", "live"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "badge": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "badgeTone": { "type": "string", "enum": ["error", "neutral"] },
+        "detail": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "dismissed", "removed", "restricted"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "targetType", "targetId", "title", "badge", "badgeTone", "status", "createdAt"]
+    },
+    "FeatureFlag": {
+      "title": "FeatureFlag",
+      "description": "Admin-managed feature flag.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "meta": { "type": "string", "maxLength": 200 },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "meta", "enabled", "createdAt"]
+    },
+    "UserPrefs": {
+      "title": "UserPrefs",
+      "description": "User preferences and drafts owned strictly by uid.",
+      "type": "object",
+      "properties": {
+        "quietHours": { "type": "boolean" },
+        "darkMode": { "type": "boolean" },
+        "hiddenTopics": { "type": "object" },
+        "blockedUsers": { "type": "object" },
+        "drafts": { "type": "object" }
+      },
+      "required": ["quietHours", "darkMode"]
+    },
+    "ActiveCallSession": {
+      "title": "ActiveCallSession",
+      "description": "Call signaling session restricted to caller and callee.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "participantIds": { "type": "array" },
+        "callerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "callerHandle": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "callerAvatar": { "type": "string", "maxLength": 500 },
+        "calleeUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "calleeHandle": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "calleeAvatar": { "type": "string", "maxLength": 500 },
+        "mode": { "type": "string", "enum": ["audio", "video"] },
+        "status": { "type": "string", "enum": ["ringing", "active", "ended"] },
+        "startedAt": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantIds", "callerUid", "callerHandle", "calleeUid", "calleeHandle", "mode", "status", "startedAt", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Public user profiles (PII isolated in userPrivate)." },
+    "/userPrivate/{userId}": { "schema": { "$ref": "#/entities/UserPrivate" }, "description": "Private user PII strictly owned by userId or admin." },
+    "/usernames/{handle}": { "schema": { "$ref": "#/entities/UsernameLock" }, "description": "Unique username reservations." },
+    "/posts/{postId}": { "schema": { "$ref": "#/entities/PostItem" }, "description": "Feed posts and Reels." },
+    "/posts/{postId}/comments/{commentId}": { "schema": { "$ref": "#/entities/CommentItem" }, "description": "Comments nested under a post." },
+    "/stories/{storyId}": { "schema": { "$ref": "#/entities/StorySlide" }, "description": "24-hour stories." },
+    "/mediaAssets/{assetId}": { "schema": { "$ref": "#/entities/MediaAssetRef" }, "description": "GitHub media asset metadata references." },
+    "/communities/{communityId}": { "schema": { "$ref": "#/entities/CommunityItem" }, "description": "Communities and audio rooms." },
+    "/threads/{threadId}": { "schema": { "$ref": "#/entities/DmThread" }, "description": "DM threads scoped to participantIds." },
+    "/threads/{threadId}/messages/{messageId}": { "schema": { "$ref": "#/entities/DmMessage" }, "description": "Messages inside a DM thread." },
+    "/notifications/{userId}/items/{notifId}": { "schema": { "$ref": "#/entities/NotificationItem" }, "description": "Notifications scoped to recipient userId." },
+    "/followRequests/{targetUid}/items/{fromUid}": { "schema": { "$ref": "#/entities/FollowRequest" }, "description": "Pending follow requests for private accounts." },
+    "/liveRooms/{roomId}": { "schema": { "$ref": "#/entities/LiveRoom" }, "description": "Live broadcast rooms." },
+    "/liveRooms/{roomId}/comments/{commentId}": { "schema": { "$ref": "#/entities/LiveChatMsg" }, "description": "Live chat messages nested under a live room." },
+    "/moderationQueue/{itemId}": { "schema": { "$ref": "#/entities/ModerationItem" }, "description": "Content moderation reports." },
+    "/featureFlags/{flagId}": { "schema": { "$ref": "#/entities/FeatureFlag" }, "description": "Admin-managed feature flags." },
+    "/userPrefs/{userId}": { "schema": { "$ref": "#/entities/UserPrefs" }, "description": "Private user settings and drafts." },
+    "/calls/{callId}": { "schema": { "$ref": "#/entities/ActiveCallSession" }, "description": "Call signaling sessions restricted to participants." }
+  }
+}

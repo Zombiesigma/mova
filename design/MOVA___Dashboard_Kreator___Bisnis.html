@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOVA — Dashboard Kreator &amp; Bisnis</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="b1b425e1258fffdb===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D54330',
+        'success': '#1E7E48',
+        'on-success': '#FFFFFF',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'light-primary': '#141413',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1C1C1A',
+        'light-on-primary-container': '#E5E2E0',
+        'light-secondary': '#B22A1A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDEA',
+        'light-on-secondary-container': '#640300',
+        'light-tertiary': '#464742',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9F6',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#FAF9F6',
+        'light-surface-dim': '#DBDAD7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F1',
+        'light-surface-container': '#EFEEEB',
+        'light-surface-container-high': '#E9E8E5',
+        'light-surface-container-highest': '#E3E2E0',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#E3E3DC',
+        'light-on-surface-variant': '#464742',
+        'light-outline': '#767872',
+        'light-outline-variant': '#C7C7C0',
+        'light-inverse-surface': '#2F312F',
+        'light-inverse-on-surface': '#F1F1EE',
+        'dark-primary': '#E5E2E0',
+        'dark-on-primary': '#141413',
+        'dark-primary-container': '#292A29',
+        'dark-on-primary-container': '#E5E2E0',
+        'dark-secondary': '#FFB4A7',
+        'dark-on-secondary': '#680300',
+        'dark-secondary-container': '#900E04',
+        'dark-on-secondary-container': '#FFDAD4',
+        'dark-tertiary': '#CAC5C5',
+        'dark-on-tertiary': '#313030',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E3E2E0',
+        'dark-surface': '#121412',
+        'dark-surface-dim': '#0D0F0D',
+        'dark-surface-bright': '#292A29',
+        'dark-surface-container-lowest': '#0D0F0D',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1F201E',
+        'dark-surface-container-high': '#292A29',
+        'dark-surface-container-highest': '#343533',
+        'dark-on-surface': '#E3E2E0',
+        'dark-surface-variant': '#464742',
+        'dark-on-surface-variant': '#C7C7C0',
+        'dark-outline': '#90918B',
+        'dark-outline-variant': '#464742',
+        'dark-inverse-surface': '#E3E2E0',
+        'dark-inverse-on-surface': '#2F312F',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Serif"', 'sans-serif'],
+        'headline': ['"Instrument Serif"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-gutter-xl px-gutter-lg lg:px-gutter-xl">
+
+    <!-- Left Rail (Shell Parity with HomeFeedWeb) -->
+    <aside class="hidden lg:flex sticky top-0 h-fit min-h-screen py-gutter-xl pr-gutter-lg border-r border-light-outline-variant flex-col justify-between">
+      <div class="flex flex-col gap-gutter-xl">
+        <a href="#top" class="font-display text-display-lg text-light-on-surface leading-none px-gutter-md" data-design-text-token="display-lg">MOVA</a>
+        <nav aria-label="Navigasi Web" class="flex flex-col gap-gutter-xs">
+          <a href="#home" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[22px]">home</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Beranda</span>
+          </a>
+          <a href="#explore" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[22px]">explore</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Jelajahi</span>
+          </a>
+          <a href="#creator" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-full bg-light-surface-container-low text-light-on-surface">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">insights</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Dashboard Kreator</span>
+          </a>
+          <a href="#profile" class="flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDrB2Dl_SBMMW6-__Fbv3MuCCU73wUvauPs52pQNZxrH-e6ST3Dl4tZxE_Ks1nMhUfG0rLQdE5gCMhUKr7b9gBIP36RDXICY2w_JFrJTtjor83IygWXtSn4OY5tzbJPukUudncBvojhq8fJ9z7ak2DvjEoidW0YK6zxGAPc41t8pXVk_CGOrOmVXe_vOx1Pyn2rHSJjQ6BP6cxVIdob-jMOWML78MEtqOhM6uFpTZQqO4mKMhWP" alt="Profil" class="w-6 h-6 rounded-full object-cover" data-stitch-original-src="f81cfbad4a4f345a===../../images/avatar_nadia.jpg">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Profil</span>
+          </a>
+        </nav>
+      </div>
+      <span class="font-mono text-mono-sm text-light-on-surface-variant px-gutter-md" data-design-text-token="mono-sm">CREATOR STUDIO</span>
+    </aside>
+
+    <!-- Main Creator Analytics Workspace -->
+    <main class="py-gutter-xl flex flex-col gap-gutter-xl">
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-lg border-b border-light-outline-variant">
+        <div class="flex flex-col gap-1">
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Performa Kreator &amp; Bisnis</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Ringkasan jangkauan, retensi Reels, dan pertumbuhan audiens @nadia.karya (30 hari terakhir).</p>
+        </div>
+        <button type="button" class="rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-2.5 font-label text-label-lg" data-design-text-token="label-lg">Jadwalkan Konten</button>
+      </header>
+
+      <!-- KPI Metric Grid -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+        <article class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-sm">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">TOTAL JANGKAUAN</span>
+          <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">148,4 rb</span>
+          <span class="font-label text-label-sm text-success tabular-nums" data-design-text-token="label-sm">+18,4% vs bulan lalu</span>
+        </article>
+        <article class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-sm">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">INTERAKSI KONTEN</span>
+          <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">19,2 rb</span>
+          <span class="font-label text-label-sm text-success tabular-nums" data-design-text-token="label-sm">6,8% tingkat keterlibatan</span>
+        </article>
+        <article class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-sm">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">PENGIKUT BARU</span>
+          <span class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">+2.140</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">Total 24,8 rb pengikut</span>
+        </article>
+      </section>
+
+      <!-- Content Performance Table -->
+      <section class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden">
+        <div class="px-gutter-xl py-gutter-lg border-b border-light-outline-variant flex items-center justify-between">
+          <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Konten Performa Terbaik</h2>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">POSTINGAN &amp; REELS</span>
+        </div>
+        <div class="divide-y divide-light-outline-variant">
+          <div class="px-gutter-xl py-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCPDTohgp43WpNU1cJ7UuD8NpQA-gpJAZt7VfWDrxuYuQTz6_f0zSpcqoQF8b1PNw1w9Uijte2OPJjFPGFm3tLJW0KsZedIghcowDsEg71RFsgyt7nosB26gcZcMcZ1e8xhbLynIlRYjzljpQweoE4wWNhBdNMCEfcDuJ8MHcjTn6h4V0VwsBu7_0YDQiXDyetbbeMS18RUkusudlZQCk80HAmmuLv9Ou_fNsYRO5nQzw15pzs" alt="Pelabuhan" class="w-12 h-12 rounded-sm object-cover" data-stitch-original-src="91011cc3ba24b293===../../images/post_harbor.jpg">
+              <div class="flex flex-col">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Sunda Kelapa 35mm</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Foto · 18 mnt lalu</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xl">
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">42,1 RB TAYANG</span>
+              <span class="font-mono text-mono-sm text-light-secondary tabular-nums" data-design-text-token="mono-sm">2.841 SUKA</span>
+            </div>
+          </div>
+
+          <div class="px-gutter-xl py-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBZr1jvVPKeq3wpZqowDZ63Z6jY5xaO0McKmODbv70nivApknlIqtHk3kMwzgfI33zsJnqF4ej_mHVnv9_ULt_noplQmlCsCPoUmx_-St3Q03XzjF2WNDlsuU2H0rB4NbvsT1JErvAM6_LOwv4Ai_Px1UZvBc6QG6AvJ6CwE33vVuSfS99BOdIVAv8ZU0liYZCE86ifRbJO4P6bDLNmFo7tWbdgW77l2E91dLjkKg6fJLy3c-AKMxylQC4l" alt="Reels Pasar Malam" class="w-12 h-12 rounded-sm object-cover" data-stitch-original-src="58f64ee684070f41===../../images/reel_night_market.jpg">
+              <div class="flex flex-col">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Reels Pasar Lentera 24fps</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Reels · 3 hari lalu</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xl">
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">89,4 RB TAYANG</span>
+              <span class="font-mono text-mono-sm text-light-secondary tabular-nums" data-design-text-token="mono-sm">78% SELESAI</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+
+</body></html>
