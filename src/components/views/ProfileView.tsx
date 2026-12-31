@@ -1,30 +1,30 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Settings,
   BarChart3,
-  Camera,
   Grid,
   Clapperboard,
   Bookmark,
   Link2,
-  X,
-  Loader2,
   BadgeCheck,
   Lock,
+  Archive,
+  Star,
+  Plus,
 } from 'lucide-react';
-import type { AppRoute, PostItem, UserProfile } from '../../types/mova';
+import type { AppRoute, PostItem, StoryHighlight, UserProfile } from '../../types/mova';
 import { countKeys, formatCountId } from '../../data/movaData';
-import { uploadMediaToGitHub } from '../../lib/mediaService';
 import { SafeImage } from '../SafeImage';
 
 interface ProfileViewProps {
   currentUser: UserProfile;
   allUsers: Record<string, UserProfile>;
   posts: PostItem[];
-  onUpdateProfile: (patch: Partial<UserProfile>) => Promise<void>;
+  highlights: StoryHighlight[];
   onOpenPost: (post: PostItem) => void;
+  onOpenHighlight: (highlight: StoryHighlight) => void;
+  onCreateHighlight: () => void;
   onNavigate: (route: AppRoute) => void;
-  onToast: (msg: string) => void;
 }
 
 type ProfileTab = 'posts' | 'reels' | 'saved';
@@ -33,21 +33,13 @@ export function ProfileView({
   currentUser,
   allUsers,
   posts,
-  onUpdateProfile,
+  highlights,
   onOpenPost,
+  onOpenHighlight,
+  onCreateHighlight,
   onNavigate,
-  onToast,
 }: ProfileViewProps) {
   const [tab, setTab] = useState<ProfileTab>('posts');
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState(currentUser.name);
-  const [role, setRole] = useState(currentUser.role);
-  const [bio, setBio] = useState(currentUser.bio);
-  const [website, setWebsite] = useState(currentUser.website);
-  const [saving, setSaving] = useState(false);
-  const [uploadingAvatar, setUploadingAvatar] = useState(false);
-
-  const avatarInputRef = useRef<HTMLInputElement | null>(null);
 
   const myPosts = useMemo(
     () => posts.filter((p) => p.authorUid === currentUser.uid && p.kind !== 'reel'),
@@ -69,50 +61,27 @@ export function ProfileView({
   );
   const followingCount = countKeys(currentUser.following);
   const totalOwnPosts = myPosts.length + myReels.length;
-
   const activeItems = tab === 'posts' ? myPosts : tab === 'reels' ? myReels : savedPosts;
-
-  const handleAvatarUpload = async (file: File) => {
-    setUploadingAvatar(true);
-    try {
-      const asset = await uploadMediaToGitHub(file, 'avatars', file.name);
-      await onUpdateProfile({ avatar: asset.url, avatarAssetId: asset.id });
-      onToast('Foto profil berhasil diunggah ke GitHub.');
-    } catch (err) {
-      onToast(err instanceof Error ? err.message : 'Gagal mengunggah foto profil.');
-    } finally {
-      setUploadingAvatar(false);
-    }
-  };
-
-  const handleSaveProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      await onUpdateProfile({
-        name: name.trim() || currentUser.name,
-        role: role.trim(),
-        bio: bio.trim(),
-        website: website.trim(),
-      });
-      setEditing(false);
-      onToast('Profil diperbarui.');
-    } catch (err) {
-      onToast(err instanceof Error ? err.message : 'Gagal menyimpan profil.');
-    } finally {
-      setSaving(false);
-    }
-  };
 
   return (
     <section className="flex-1 min-w-0 max-w-4xl mx-auto w-full pb-24 lg:pb-12">
       <header className="px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
         <div className="flex items-center gap-2">
           <h1 className="font-mono text-[13px] font-semibold">@{currentUser.handle}</h1>
-          {currentUser.verified && <BadgeCheck className="w-4 h-4 text-light-secondary" />}
+          {currentUser.verified && (
+            <BadgeCheck className="w-4 h-4 text-light-secondary dark:text-dark-secondary" />
+          )}
           {currentUser.isPrivate && <Lock className="w-3.5 h-3.5 text-light-on-surface-variant" />}
         </div>
         <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => onNavigate('story-archive')}
+            aria-label="Arsip Story"
+            className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container"
+          >
+            <Archive className="w-[18px] h-[18px]" />
+          </button>
           <button
             type="button"
             onClick={() => onNavigate('creator')}
@@ -143,30 +112,6 @@ export function ProfileView({
               isAvatar
               className="w-full h-full rounded-full object-cover text-[28px] border border-light-outline-variant dark:border-dark-outline-variant"
             />
-            <input
-              ref={avatarInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = '';
-                if (file) void handleAvatarUpload(file);
-              }}
-            />
-            <button
-              type="button"
-              disabled={uploadingAvatar}
-              onClick={() => avatarInputRef.current?.click()}
-              aria-label="Ubah foto profil"
-              className="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary flex items-center justify-center border-2 border-light-surface dark:border-dark-surface"
-            >
-              {uploadingAvatar ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Camera className="w-4 h-4" />
-              )}
-            </button>
           </div>
 
           <div className="flex-1 space-y-3">
@@ -181,19 +126,23 @@ export function ProfileView({
                   </p>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setName(currentUser.name);
-                  setRole(currentUser.role);
-                  setBio(currentUser.bio);
-                  setWebsite(currentUser.website);
-                  setEditing(true);
-                }}
-                className="px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-[13px] font-semibold hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container"
-              >
-                Edit Profil
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('edit-profile')}
+                  className="px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-[13px] font-semibold hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container"
+                >
+                  Edit Profil
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('close-friends')}
+                  aria-label="Teman Dekat"
+                  className="w-9 h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container"
+                >
+                  <Star className="w-4 h-4 text-emerald-600" />
+                </button>
+              </div>
             </div>
 
             <div className="flex items-center gap-6 font-mono text-[12px]">
@@ -236,6 +185,44 @@ export function ProfileView({
               </a>
             )}
           </div>
+        </div>
+
+        {/* Story Highlights row */}
+        <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pt-1">
+          <button
+            type="button"
+            onClick={onCreateHighlight}
+            className="flex flex-col items-center gap-1.5 shrink-0"
+          >
+            <div className="w-16 h-16 rounded-full border border-dashed border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center hover:border-light-primary dark:hover:border-dark-primary">
+              <Plus className="w-5 h-5" />
+            </div>
+            <span className="text-[11px] font-medium text-light-on-surface-variant">Baru</span>
+          </button>
+
+          {highlights.map((hl) => (
+            <button
+              key={hl.id}
+              type="button"
+              onClick={() => onOpenHighlight(hl)}
+              className="flex flex-col items-center gap-1.5 shrink-0"
+            >
+              <div className="w-16 h-16 rounded-full p-0.5 border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+                {hl.coverUrl ? (
+                  <SafeImage
+                    src={hl.coverUrl}
+                    alt={hl.title}
+                    className="w-full h-full rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full rounded-full bg-light-surface-container-low dark:bg-dark-surface-container flex items-center justify-center font-display text-[20px]">
+                    {hl.title.slice(0, 1).toUpperCase()}
+                  </div>
+                )}
+              </div>
+              <span className="text-[11px] font-medium truncate max-w-[70px]">{hl.title}</span>
+            </button>
+          ))}
         </div>
       </div>
 
@@ -317,83 +304,6 @@ export function ProfileView({
           </div>
         )}
       </div>
-
-      {/* Edit Profile Modal */}
-      {editing && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <form
-            onSubmit={handleSaveProfile}
-            className="w-full max-w-md rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden"
-          >
-            <div className="px-5 py-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
-              <h3 className="font-display text-[26px] leading-none">Edit Profil</h3>
-              <button
-                type="button"
-                onClick={() => setEditing(false)}
-                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-5 space-y-4">
-              <div className="space-y-1">
-                <label className="font-mono text-[10px] uppercase text-light-on-surface-variant">
-                  Nama Lengkap
-                </label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-transparent text-[13px]"
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="font-mono text-[10px] uppercase text-light-on-surface-variant">
-                  Peran / Profesi
-                </label>
-                <input
-                  type="text"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  placeholder="Misal: Fotografer Analog"
-                  className="w-full px-3.5 py-2 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-transparent text-[13px]"
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="font-mono text-[10px] uppercase text-light-on-surface-variant">
-                  Bio
-                </label>
-                <textarea
-                  rows={3}
-                  value={bio}
-                  onChange={(e) => setBio(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-transparent text-[13px]"
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="font-mono text-[10px] uppercase text-light-on-surface-variant">
-                  Tautan Web
-                </label>
-                <input
-                  type="text"
-                  value={website}
-                  onChange={(e) => setWebsite(e.target.value)}
-                  placeholder="https://..."
-                  className="w-full px-3.5 py-2 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-transparent text-[13px]"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={saving}
-                className="w-full py-2.5 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary text-[13px] font-semibold inline-flex items-center justify-center gap-2"
-              >
-                {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-                <span>Simpan Perubahan</span>
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
     </section>
   );
 }

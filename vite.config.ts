@@ -2,10 +2,69 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { defineConfig } from 'vite';
+
+interface FirebaseClientConfig {
+  projectId: string;
+  appId: string;
+  apiKey: string;
+  authDomain: string;
+  firestoreDatabaseId: string;
+  storageBucket: string;
+  messagingSenderId: string;
+  measurementId?: string;
+}
+
+function loadFirebaseClientConfig(): FirebaseClientConfig {
+  const cfgPath = path.resolve(import.meta.dirname, 'firebase-applet-config.json');
+  let fileCfg: Partial<FirebaseClientConfig> = {};
+  if (fs.existsSync(cfgPath)) {
+    try {
+      fileCfg = JSON.parse(fs.readFileSync(cfgPath, 'utf-8')) as Partial<FirebaseClientConfig>;
+    } catch {
+      fileCfg = {};
+    }
+  }
+
+  // Prefer explicit env vars (Vercel / CI), then firebase-applet-config.json (AI Studio),
+  // then the shared public web client identifiers for striped-decorator-98gvj so builds never crash.
+  return {
+    projectId: process.env.VITE_FIREBASE_PROJECT_ID || fileCfg.projectId || 'striped-decorator-98gvj',
+    appId:
+      process.env.VITE_FIREBASE_APP_ID ||
+      fileCfg.appId ||
+      '1:321615700149:web:d7055bdf3f13a2c8d6defc',
+    apiKey:
+      process.env.VITE_FIREBASE_API_KEY ||
+      fileCfg.apiKey ||
+      'AIzaSyBbUq3g2oLyCHN1p6O36hMmoy3JyYPILhc',
+    authDomain:
+      process.env.VITE_FIREBASE_AUTH_DOMAIN ||
+      fileCfg.authDomain ||
+      'striped-decorator-98gvj.firebaseapp.com',
+    firestoreDatabaseId:
+      process.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID ||
+      fileCfg.firestoreDatabaseId ||
+      'ai-studio-android-mova-ba6d2d22-5e9b-4c9a-a11f-fe739e3215ce',
+    storageBucket:
+      process.env.VITE_FIREBASE_STORAGE_BUCKET ||
+      fileCfg.storageBucket ||
+      'striped-decorator-98gvj.firebasestorage.app',
+    messagingSenderId:
+      process.env.VITE_FIREBASE_MESSAGING_SENDER_ID ||
+      fileCfg.messagingSenderId ||
+      '321615700149',
+    measurementId: process.env.VITE_FIREBASE_MEASUREMENT_ID || fileCfg.measurementId || '',
+  };
+}
 
 export default defineConfig(() => {
+  const firebaseClientConfig = loadFirebaseClientConfig();
+
   return {
+    define: {
+      __MOVA_FIREBASE_CONFIG__: JSON.stringify(firebaseClientConfig),
+    },
     plugins: [
       react(),
       tailwindcss(),
@@ -19,11 +78,11 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
         },
       },
@@ -36,7 +95,7 @@ export default defineConfig(() => {
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {

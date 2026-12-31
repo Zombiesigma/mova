@@ -12,6 +12,7 @@ const PORT = Number(process.env.PORT || 3000);
 const GITHUB_OWNER = (process.env.GITHUB_OWNER || 'Zombiesigma').trim();
 const GITHUB_REPO = (process.env.GITHUB_REPO || 'mova-assets').trim();
 const GITHUB_BRANCH = (process.env.GITHUB_BRANCH || 'main').trim();
+
 let defaultFirebaseApiKey = '';
 try {
   const cfgPath = path.resolve(__dirname, 'firebase-applet-config.json');
@@ -24,8 +25,18 @@ try {
 }
 const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || defaultFirebaseApiKey;
 
-const ALLOWED_FOLDERS = new Set(['posts', 'stories', 'reels', 'messages', 'avatars', 'voice', 'files']);
-const MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // 15 MB
+const ALLOWED_FOLDERS = new Set([
+  'posts',
+  'stories',
+  'reels',
+  'messages',
+  'avatars',
+  'voice',
+  'files',
+  'highlights',
+]);
+// Practical limit for base64 JSON upload via storage API (~50 MB binary)
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
 const ALLOWED_MIME_PREFIXES = ['image/', 'video/', 'audio/'];
 const ALLOWED_EXACT_MIMES = new Set([
@@ -65,7 +76,9 @@ function isValidRepoPath(rawPath: string): boolean {
   return segments.every((seg) => /^[a-zA-Z0-9._-]+$/.test(seg) && seg !== '.' && seg !== '..');
 }
 
-async function verifyFirebaseIdToken(authHeader?: string): Promise<{ uid: string; email?: string } | null> {
+async function verifyFirebaseIdToken(
+  authHeader?: string
+): Promise<{ uid: string; email?: string } | null> {
   if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
   const idToken = authHeader.slice(7).trim();
   if (!idToken || idToken.length > 4096) return null;
@@ -101,6 +114,7 @@ function inferMimeFromExt(filePath: string): string {
     '.mp4': 'video/mp4',
     '.webm': 'video/webm',
     '.mov': 'video/quicktime',
+    '.m4v': 'video/mp4',
     '.mp3': 'audio/mpeg',
     '.wav': 'audio/wav',
     '.ogg': 'audio/ogg',
@@ -114,32 +128,34 @@ function inferMimeFromExt(filePath: string): string {
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '25mb' }));
+  // Base64 overhead is ~33%, so 75mb covers 50mb binary payloads cleanly
+  app.use(express.json({ limit: '75mb' }));
 
-  // Check whether GitHub storage is configured (never exposes secret values)
+  // Check whether media upload service is ready (never exposes secrets or repo identifiers)
   app.get('/api/media/status', (_req: Request, res: Response) => {
-    const configured = Boolean(process.env.GITHUB_TOKEN && process.env.GITHUB_TOKEN.trim().length > 0);
+    const configured = Boolean(
+      process.env.GITHUB_TOKEN && process.env.GITHUB_TOKEN.trim().length > 0
+    );
     res.json({
       configured,
-      repo: `${GITHUB_OWNER}/${GITHUB_REPO}`,
-      branch: GITHUB_BRANCH,
+      maxUploadBytes: MAX_UPLOAD_BYTES,
     });
   });
 
-  // Upload media to GitHub repository (authenticated with Firebase ID token)
+  // Upload media (authenticated with user session token)
   app.post('/api/media/upload', async (req: Request, res: Response) => {
     const token = process.env.GITHUB_TOKEN?.trim();
     if (!token) {
+      console.error('[media/upload] GITHUB_TOKEN missing in server environment.');
       res.status(503).json({
-        error:
-          'GITHUB_TOKEN belum dikonfigurasi di server Secrets. Tambahkan token GitHub Anda di panel Secrets AI Studio.',
+        error: 'Layanan unggah media belum aktif sementara waktu. Silakan coba lagi nanti.',
       });
       return;
     }
 
     const caller = await verifyFirebaseIdToken(req.headers.authorization);
     if (!caller) {
-      res.status(401).json({ error: 'Sesi login tidak valid. Silakan masuk kembali.' });
+      res.status(401).json({ error: 'Sesi Anda telah berakhir. Silakan masuk kembali.' });
       return;
     }
 
@@ -151,26 +167,29 @@ async function startServer() {
     };
 
     if (!base64 || typeof base64 !== 'string') {
-      res.status(400).json({ error: 'Data file tidak ditemukan.' });
+      res.status(400).json({ error: 'File media tidak ditemukan.' });
       return;
     }
 
     const cleanMime = (mimeType || 'application/octet-stream').split(';')[0].trim().toLowerCase();
     if (!isAllowedMime(cleanMime)) {
-      res.status(400).json({ error: `Tipe file (${cleanMime}) tidak didukung.` });
+      res.status(400).json({ error: 'Format file ini belum didukung.' });
       return;
     }
 
-    const targetFolder = typeof folder === 'string' && ALLOWED_FOLDERS.has(folder) ? folder : 'files';
+    const targetFolder =
+      typeof folder === 'string' && ALLOWED_FOLDERS.has(folder) ? folder : 'files';
     const rawBase64 = base64.includes(',') ? base64.split(',').pop() || '' : base64;
     const buffer = Buffer.from(rawBase64, 'base64');
 
     if (buffer.length === 0) {
-      res.status(400).json({ error: 'File kosong.' });
+      res.status(400).json({ error: 'File yang dipilih kosong.' });
       return;
     }
     if (buffer.length > MAX_UPLOAD_BYTES) {
-      res.status(413).json({ error: 'Ukuran file melebihi batas maksimal 15 MB.' });
+      res.status(413).json({
+        error: 'Ukuran file terlalu besar untuk layanan penyimpanan saat ini (maks. 50 MB).',
+      });
       return;
     }
 
@@ -179,7 +198,7 @@ async function startServer() {
     const repoPath = `${targetFolder}/${caller.uid}/${assetId}_${safeName}`;
 
     if (!isValidRepoPath(repoPath)) {
-      res.status(400).json({ error: 'Path penyimpanan tidak valid.' });
+      res.status(400).json({ error: 'Lokasi penyimpanan tidak valid.' });
       return;
     }
 
@@ -209,17 +228,15 @@ async function startServer() {
       };
 
       if (!ghRes.ok) {
+        console.error('[media/upload] Storage API rejected:', ghRes.status, ghBody.message);
         const status = ghRes.status === 401 || ghRes.status === 403 ? 502 : ghRes.status;
         res.status(status).json({
-          error: ghBody.message
-            ? `GitHub menolak unggahan: ${ghBody.message}`
-            : 'Gagal menyimpan file ke repository GitHub.',
+          error: 'Gagal mengunggah file media. Silakan coba beberapa saat lagi.',
         });
         return;
       }
 
       const rawProxyUrl = `/api/media/file?path=${encodeURIComponent(repoPath)}`;
-      const url = ghBody.content?.download_url || rawProxyUrl;
 
       res.status(201).json({
         id: assetId,
@@ -229,23 +246,24 @@ async function startServer() {
         branch: GITHUB_BRANCH,
         sha: ghBody.content?.sha || '',
         url: rawProxyUrl,
-        downloadUrl: url,
+        downloadUrl: ghBody.content?.download_url || rawProxyUrl,
         mimeType: cleanMime,
         fileName: safeName,
         size: buffer.length,
         kind: getMediaKind(cleanMime),
         createdAt: Date.now(),
       });
-    } catch {
-      res.status(502).json({ error: 'Tidak dapat menghubungi GitHub API saat mengunggah.' });
+    } catch (err) {
+      console.error('[media/upload] Storage API network error:', err);
+      res.status(502).json({ error: 'Koneksi unggah terganggu. Silakan coba kembali.' });
     }
   });
 
-  // Safe proxy for reading uploaded files from GitHub repo (supports private & public repos)
+  // Safe proxy for reading uploaded files with Range support for smooth in-app video playback
   app.get('/api/media/file', async (req: Request, res: Response) => {
     const repoPath = typeof req.query.path === 'string' ? req.query.path : '';
     if (!isValidRepoPath(repoPath)) {
-      res.status(400).json({ error: 'Path file tidak valid.' });
+      res.status(400).send('Media tidak valid.');
       return;
     }
 
@@ -265,17 +283,37 @@ async function startServer() {
         { headers }
       );
       if (!ghRes.ok) {
-        res.status(ghRes.status === 404 ? 404 : 502).send('File tidak ditemukan.');
+        res.status(ghRes.status === 404 ? 404 : 502).send('Media tidak ditemukan.');
         return;
       }
 
       const contentType = inferMimeFromExt(repoPath);
-      const arrayBuffer = await ghRes.arrayBuffer();
+      const buffer = Buffer.from(await ghRes.arrayBuffer());
+      const totalLength = buffer.length;
+
       res.setHeader('Content-Type', contentType);
+      res.setHeader('Accept-Ranges', 'bytes');
       res.setHeader('Cache-Control', 'public, max-age=86400');
-      res.send(Buffer.from(arrayBuffer));
-    } catch {
-      res.status(502).send('Gagal memuat file media.');
+
+      const range = req.headers.range;
+      if (range && range.startsWith('bytes=')) {
+        const [startStr, endStr] = range.replace(/bytes=/, '').split('-');
+        const start = parseInt(startStr, 10);
+        const end = endStr ? Math.min(parseInt(endStr, 10), totalLength - 1) : totalLength - 1;
+        if (!Number.isNaN(start) && start >= 0 && start <= end && end < totalLength) {
+          res.status(206);
+          res.setHeader('Content-Range', `bytes ${start}-${end}/${totalLength}`);
+          res.setHeader('Content-Length', String(end - start + 1));
+          res.send(buffer.subarray(start, end + 1));
+          return;
+        }
+      }
+
+      res.setHeader('Content-Length', String(totalLength));
+      res.send(buffer);
+    } catch (err) {
+      console.error('[media/file] Proxy error:', err);
+      res.status(502).send('Gagal memuat media.');
     }
   });
 

@@ -223,7 +223,7 @@ export function LiveView({
             {activeRoom.title}
           </h2>
           <p className="font-mono text-[11px] text-dark-on-surface-variant">
-            {activeRoom.likesCount || 0} SUKA · RUANG FIRESTORE
+            {activeRoom.likesCount || 0} SUKA
           </p>
         </div>
 

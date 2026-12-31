@@ -24,6 +24,7 @@ interface DesktopRailProps {
   unreadNotifications: number;
   darkMode: boolean;
   onToggleDark: () => void;
+  isAdmin?: boolean;
 }
 
 export function DesktopLeftRail({
@@ -35,6 +36,7 @@ export function DesktopLeftRail({
   unreadNotifications,
   darkMode,
   onToggleDark,
+  isAdmin = false,
 }: DesktopRailProps) {
   const itemBase =
     'flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-full transition-colors whitespace-nowrap shrink-0 text-left w-full';
@@ -165,15 +167,19 @@ export function DesktopLeftRail({
 
       <div className="flex flex-col gap-2 px-gutter-md">
         <div className="flex items-center justify-between text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          <button
-            type="button"
-            onClick={() => onNavigate('admin')}
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"
-            title="Buka Konsol Admin & Moderasi"
-          >
-            <ShieldCheck className="w-4 h-4" strokeWidth={1.7} />
-            <span>ADMIN</span>
-          </button>
+          {isAdmin ? (
+            <button
+              type="button"
+              onClick={() => onNavigate('admin')}
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors"
+              title="Buka Panel Moderasi"
+            >
+              <ShieldCheck className="w-4 h-4" strokeWidth={1.7} />
+              <span>Moderasi</span>
+            </button>
+          ) : (
+            <span />
+          )}
           <div className="flex items-center gap-1">
             <button
               type="button"

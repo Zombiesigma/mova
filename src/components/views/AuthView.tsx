@@ -34,13 +34,13 @@ function mapFirebaseAuthError(code?: string): string {
     case 'auth/invalid-email':
       return 'Format email tidak valid.';
     case 'auth/operation-not-allowed':
-      return 'Login Email/Password belum diaktifkan di Firebase Console. Gunakan Google Sign-In.';
+      return 'Metode masuk dengan email belum diaktifkan. Silakan masuk dengan Google.';
     case 'auth/unauthorized-domain':
-      return 'Domain ini belum diizinkan di Firebase Authentication (Authorized Domains).';
+      return 'Akses domain ini belum diizinkan. Silakan hubungi pengelola.';
     case 'auth/popup-closed-by-user':
-      return 'Jendela login Google ditutup sebelum selesai.';
+      return 'Jendela masuk Google ditutup sebelum selesai.';
     default:
-      return 'Terjadi kesalahan autentikasi. Silakan coba lagi.';
+      return 'Terjadi kendala saat masuk. Silakan coba lagi.';
   }
 }
 
@@ -100,12 +100,14 @@ export function AuthView({ pendingFirebaseUser, onProfileReady, onToast }: AuthV
 
     const publicProfileData = {
       uid: user.uid,
+      username: cleanHandle,
       handle: cleanHandle,
+      displayName: (displayName.trim() || cleanHandle).slice(0, 80),
       name: (displayName.trim() || cleanHandle).slice(0, 80),
       role: 'Kreator MOVA',
       bio: '',
       website: '',
-      ...(user.photoURL ? { avatar: user.photoURL.slice(0, 500) } : {}),
+      ...(user.photoURL ? { avatarUrl: user.photoURL.slice(0, 500), avatar: user.photoURL.slice(0, 500) } : {}),
       verified: false,
       isPrivate: false,
       interests: interests.slice(0, 20),
@@ -243,7 +245,7 @@ export function AuthView({ pendingFirebaseUser, onProfileReady, onToast }: AuthV
         <div className="text-center space-y-2">
           <h1 className="font-display text-[56px] leading-none tracking-[-0.5px]">MOVA</h1>
           <p className="text-[13px] text-light-on-surface-variant">
-            {step === 'login' && 'Masuk untuk terhubung ke database Firestore bersama MOVA.'}
+            {step === 'login' && 'Masuk ke ruang visual editorial Anda.'}
             {step === 'register' && 'Buat akun baru dan verifikasi email Anda.'}
             {step === 'reset' && 'Pulihkan akses kata sandi melalui email.'}
             {step === 'onboarding' && 'Lengkapi username unik & pilih minat Anda.'}

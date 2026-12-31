@@ -25,6 +25,8 @@ import type {
 } from '../../types/mova';
 import { countKeys, formatCountId, formatRelativeTime } from '../../data/movaData';
 import { SafeImage } from '../SafeImage';
+import { VideoPlayer } from '../VideoPlayer';
+import { AdaptiveMediaFrame } from '../AdaptiveMediaFrame';
 
 interface HomeFeedViewProps {
   currentUser: UserProfile;
@@ -32,6 +34,7 @@ interface HomeFeedViewProps {
   posts: PostItem[];
   commentsByPost: Record<string, CommentItem[]>;
   stories: StorySlide[];
+  seenStoryIds?: Record<string, true>;
   communities: CommunityItem[];
   liveRooms: LiveRoom[];
   unreadMessages: number;
@@ -59,6 +62,7 @@ export function HomeFeedView({
   posts,
   commentsByPost,
   stories,
+  seenStoryIds = {},
   communities,
   liveRooms,
   unreadMessages,
@@ -152,27 +156,47 @@ export function HomeFeedView({
           aria-label="Cerita"
           className="flex items-center gap-4 lg:gap-gutter-lg py-3 px-4 lg:px-0 lg:pt-0 lg:pb-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant overflow-x-auto no-scrollbar"
         >
-          <button
-            type="button"
-            onClick={onStartCreateStory}
-            className="flex flex-col items-center gap-1.5 shrink-0 group"
-          >
-            <div className="relative p-0.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant group-hover:border-light-primary dark:group-hover:border-dark-primary transition-colors">
-              <SafeImage
-                src={currentUser.avatar}
-                alt={currentUser.handle}
-                fallbackLabel={currentUser.handle}
-                isAvatar
-                className="w-14 h-14 rounded-full object-cover text-[16px]"
-              />
-              <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary flex items-center justify-center border-2 border-light-surface dark:border-dark-surface">
-                <Plus className="w-3 h-3" strokeWidth={2.5} />
-              </span>
-            </div>
-            <span className="text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">
-              Cerita Anda
-            </span>
-          </button>
+          {/* Own Story or Add Story */}
+          {(() => {
+            const ownStoryIdx = stories.findIndex((s) => s.authorUid === currentUser.uid);
+            const hasOwnStory = ownStoryIdx >= 0;
+            return (
+              <div className="flex flex-col items-center gap-1.5 shrink-0">
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => (hasOwnStory ? onOpenStory(ownStoryIdx) : onStartCreateStory())}
+                    className={`p-0.5 rounded-full border-2 transition-colors block ${
+                      hasOwnStory
+                        ? stories[ownStoryIdx].isCloseFriends
+                          ? 'border-emerald-500'
+                          : 'border-light-primary dark:border-dark-primary'
+                        : 'border-light-outline-variant dark:border-dark-outline-variant'
+                    }`}
+                  >
+                    <SafeImage
+                      src={currentUser.avatar}
+                      alt={currentUser.handle}
+                      fallbackLabel={currentUser.handle}
+                      isAvatar
+                      className="w-14 h-14 rounded-full object-cover text-[16px]"
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onStartCreateStory}
+                    aria-label="Tambah Story"
+                    className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary flex items-center justify-center border-2 border-light-surface dark:border-dark-surface"
+                  >
+                    <Plus className="w-3 h-3" strokeWidth={2.5} />
+                  </button>
+                </div>
+                <span className="text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">
+                  Cerita Anda
+                </span>
+              </div>
+            );
+          })()}
 
           {activeLiveRooms.map((room) => (
             <button
@@ -199,31 +223,66 @@ export function HomeFeedView({
             </button>
           ))}
 
-          {stories.map((story, idx) => (
-            <button
-              key={story.id}
-              type="button"
-              onClick={() => onOpenStory(idx)}
-              className="flex flex-col items-center gap-1.5 shrink-0 group"
-            >
-              <div
-                className={`p-0.5 rounded-full border-2 ${
-                  story.isCloseFriends ? 'border-success' : 'border-accent'
-                }`}
+          {/* Group active Stories by author, unseen first, seen muted */}
+          {(() => {
+            const byAuthor = new Map<string, { firstIdx: number; story: StorySlide; hasUnseen: boolean; hasCloseFriend: boolean }>();
+            stories.forEach((s, idx) => {
+              if (s.authorUid === currentUser.uid) return;
+              const unseen = !seenStoryIds[s.id];
+              const existing = byAuthor.get(s.authorUid);
+              if (!existing) {
+                byAuthor.set(s.authorUid, {
+                  firstIdx: idx,
+                  story: s,
+                  hasUnseen: unseen,
+                  hasCloseFriend: Boolean(s.isCloseFriends),
+                });
+              } else {
+                if (unseen && !existing.hasUnseen) {
+                  existing.firstIdx = idx;
+                  existing.hasUnseen = true;
+                }
+                if (s.isCloseFriends) existing.hasCloseFriend = true;
+              }
+            });
+
+            const groups = Array.from(byAuthor.values()).sort((a, b) => {
+              if (a.hasUnseen !== b.hasUnseen) return a.hasUnseen ? -1 : 1;
+              return b.story.createdAt - a.story.createdAt;
+            });
+
+            return groups.map(({ firstIdx, story, hasUnseen, hasCloseFriend }) => (
+              <button
+                key={story.authorUid}
+                type="button"
+                onClick={() => onOpenStory(firstIdx)}
+                className="flex flex-col items-center gap-1.5 shrink-0 group"
               >
-                <SafeImage
-                  src={story.authorAvatar}
-                  alt={story.authorHandle}
-                  fallbackLabel={story.authorHandle}
-                  isAvatar
-                  className="w-14 h-14 rounded-full object-cover text-[16px] group-hover:scale-[1.03] transition-transform"
-                />
-              </div>
-              <span className="text-[12px] font-medium whitespace-nowrap truncate max-w-[72px]">
-                {story.authorHandle}
-              </span>
-            </button>
-          ))}
+                <div
+                  className={`p-0.5 rounded-full border-2 ${
+                    !hasUnseen
+                      ? 'border-light-outline-variant/60 dark:border-dark-outline-variant/60'
+                      : hasCloseFriend
+                        ? 'border-emerald-500'
+                        : 'border-light-secondary dark:border-dark-secondary'
+                  }`}
+                >
+                  <SafeImage
+                    src={story.authorAvatar}
+                    alt={story.authorHandle}
+                    fallbackLabel={story.authorHandle}
+                    isAvatar
+                    className={`w-14 h-14 rounded-full object-cover text-[16px] group-hover:scale-[1.03] transition-transform ${
+                      !hasUnseen ? 'opacity-75' : ''
+                    }`}
+                  />
+                </div>
+                <span className="text-[12px] font-medium whitespace-nowrap truncate max-w-[72px]">
+                  {story.authorHandle}
+                </span>
+              </button>
+            ));
+          })()}
 
           <button
             type="button"
@@ -269,7 +328,7 @@ export function HomeFeedView({
             })}
           </div>
           <span className="hidden lg:inline font-mono text-[11px] tracking-[0.4px] text-light-on-surface-variant dark:text-dark-on-surface-variant pb-2.5">
-            REALTIME
+            TERBARU
           </span>
         </div>
 
@@ -282,12 +341,12 @@ export function HomeFeedView({
                   ? 'Belum ada postingan tersimpan'
                   : activeTab === 'mengikuti'
                     ? 'Belum ada aktivitas dari akun yang diikuti'
-                    : 'Feed masih kosong'}
+                    : 'Belum ada postingan'}
               </h2>
               <p className="text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-sm">
                 {activeTab === 'favorit'
                   ? 'Simpan postingan dengan ikon bookmark untuk melihatnya kembali di sini.'
-                  : 'Semua data tersambung langsung ke database realtime. Buat postingan pertama Anda sekarang.'}
+                  : 'Mulai ikuti kreator atau bagikan postingan pertama Anda.'}
               </p>
               <button
                 type="button"
@@ -357,7 +416,7 @@ export function HomeFeedView({
                             isLiked ? 'text-light-secondary dark:text-dark-secondary font-bold' : ''
                           }`}
                         >
-                          {formatCountId(countKeys(post.likes))} SUKA
+                          {formatCountId(Math.max(countKeys(post.likes), post.likesCount || 0))} SUKA
                         </button>
                         <button
                           type="button"
@@ -473,23 +532,28 @@ export function HomeFeedView({
                   </header>
 
                   {post.mediaAsset && (
-                    <figure
-                      className="w-full lg:rounded-sm overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container cursor-pointer"
-                      onClick={() => onOpenPost(post)}
-                    >
+                    <figure className="w-full lg:rounded-lg overflow-hidden bg-light-surface-container-low dark:bg-dark-surface-container relative">
                       {post.mediaAsset.kind === 'video' ? (
-                        <video
+                        <VideoPlayer
                           src={post.mediaAsset.url}
-                          controls
-                          playsInline
-                          className="w-full aspect-[4/3] object-cover bg-black"
+                          aspectRatio={post.aspectRatio}
+                          autoPlayWhenVisible
+                          loop
+                          className="w-full max-h-[560px]"
                         />
                       ) : (
-                        <SafeImage
+                        <AdaptiveMediaFrame
                           src={post.mediaAsset.url}
                           alt={post.imageAlt || post.caption}
-                          className="w-full aspect-[4/3] object-cover"
+                          aspectRatio={post.aspectRatio}
+                          onClick={() => onOpenPost(post)}
+                          className="cursor-pointer"
                         />
+                      )}
+                      {post.mediaAssets && post.mediaAssets.length > 1 && (
+                        <span className="absolute top-3 right-3 z-20 rounded-full bg-black/65 text-white px-2.5 py-0.5 font-mono text-[10px]">
+                          1/{post.mediaAssets.length}
+                        </span>
                       )}
                     </figure>
                   )}
@@ -509,7 +573,7 @@ export function HomeFeedView({
                             strokeWidth={1.8}
                           />
                           <span className="font-mono text-[12px] tabular-nums">
-                            {formatCountId(countKeys(post.likes))}
+                            {formatCountId(Math.max(countKeys(post.likes), post.likesCount || 0))}
                           </span>
                         </button>
 
@@ -636,7 +700,7 @@ export function HomeFeedView({
 
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-[16px]">Pengguna Terdaftar</h2>
+            <h2 className="font-semibold text-[16px]">Disarankan untuk Anda</h2>
             <button
               type="button"
               onClick={() => onNavigate('explore')}
@@ -648,7 +712,7 @@ export function HomeFeedView({
 
           {suggestedUsers.length === 0 ? (
             <p className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              Belum ada pengguna lain yang terdaftar di database ini.
+              Belum ada saran pengguna saat ini.
             </p>
           ) : (
             <div className="flex flex-col gap-3">

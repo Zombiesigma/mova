@@ -9,6 +9,7 @@ interface SafeImageProps {
   fallbackLabel?: string;
   isAvatar?: boolean;
   onClick?: () => void;
+  onLoad?: (e: React.SyntheticEvent<HTMLImageElement>) => void;
 }
 
 export function SafeImage({
@@ -18,6 +19,7 @@ export function SafeImage({
   fallbackLabel,
   isAvatar = false,
   onClick,
+  onLoad,
 }: SafeImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -58,6 +60,7 @@ export function SafeImage({
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
+      onLoad={onLoad}
       onClick={onClick}
       className={className}
     />

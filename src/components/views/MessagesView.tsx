@@ -22,10 +22,11 @@ import type {
   DmMessage,
   DmThread,
   MediaAssetRef,
+  SharedContentRef,
   UserProfile,
 } from '../../types/mova';
 import { formatClock, formatFileSize, formatRelativeTime } from '../../data/movaData';
-import { uploadMediaToGitHub } from '../../lib/mediaService';
+import { uploadMedia } from '../../lib/mediaService';
 import { SafeImage } from '../SafeImage';
 
 interface MessagesViewProps {
@@ -42,9 +43,11 @@ interface MessagesViewProps {
       type: DmMessage['type'];
       text?: string;
       mediaAsset?: MediaAssetRef;
+      sharedRef?: SharedContentRef;
       duration?: string;
     }
   ) => Promise<void>;
+  onOpenSharedRef?: (ref: SharedContentRef) => void;
   onStartCall: (targetUser: UserProfile, mode: 'audio' | 'video') => void;
   onNavigate: (route: AppRoute) => void;
   onToast: (msg: string) => void;
@@ -59,6 +62,7 @@ export function MessagesView({
   onSelectThread,
   onStartDirectChat,
   onSendMessage,
+  onOpenSharedRef,
   onStartCall,
   onNavigate,
   onToast,
@@ -156,7 +160,7 @@ export function MessagesView({
               ? 'messages'
               : 'files';
 
-      const asset = await uploadMediaToGitHub(file, folder, file.name);
+      const asset = await uploadMedia(file, folder, file.name);
       const msgType: DmMessage['type'] = isImage
         ? 'photo'
         : isVideo
@@ -170,7 +174,7 @@ export function MessagesView({
         mediaAsset: asset,
         text: msgType === 'file' ? file.name : undefined,
       });
-      onToast('Lampiran tersimpan di GitHub dan terkirim.');
+      onToast('Lampiran terkirim.');
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Gagal mengunggah lampiran.');
     } finally {
@@ -213,13 +217,13 @@ export function MessagesView({
         setUploading(true);
         try {
           const ext = (recorder.mimeType || '').includes('mp4') ? 'm4a' : 'webm';
-          const asset = await uploadMediaToGitHub(blob, 'voice', `voice_${Date.now()}.${ext}`);
+          const asset = await uploadMedia(blob, 'voice', `voice_${Date.now()}.${ext}`);
           await onSendMessage(activeThread.id, {
             type: 'voice',
             mediaAsset: asset,
             duration: `${mm}:${ss}`,
           });
-          onToast('Voice note tersimpan di GitHub dan terkirim.');
+          onToast('Pesan suara terkirim.');
         } catch (err) {
           onToast(err instanceof Error ? err.message : 'Gagal mengirim voice note.');
         } finally {
@@ -383,8 +387,7 @@ export function MessagesView({
               Pilih Percakapan
             </h2>
             <p className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-sm">
-              Kirim teks, foto, video, voice note, atau dokumen secara realtime. Semua media
-              otomatis disimpan di repository GitHub Anda.
+              Kirim pesan teks, foto, video, pesan suara, atau bagikan postingan secara langsung.
             </p>
             <button
               type="button"
@@ -419,7 +422,7 @@ export function MessagesView({
                   </p>
                   <p className="flex items-center gap-1 font-mono text-[10px] text-light-on-surface-variant truncate">
                     <Lock className="w-3 h-3" />
-                    <span>@{activePeer?.handle || 'pengguna'} · Firestore</span>
+                    <span>@{activePeer?.handle || 'pengguna'}</span>
                   </p>
                 </div>
               </div>
@@ -469,31 +472,64 @@ export function MessagesView({
                             : 'bg-light-surface-container-low text-light-on-surface dark:bg-dark-surface-container dark:text-dark-on-surface rounded-bl-sm'
                         }`}
                       >
+                        {(msg.type === 'story_reply' || msg.type === 'shared_content') && msg.sharedRef && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenSharedRef?.(msg.sharedRef!)}
+                            className={`mb-2 w-full rounded-xl overflow-hidden text-left border ${
+                              mine ? 'border-white/25 bg-black/15' : 'border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface-container-low'
+                            }`}
+                          >
+                            <div className="px-3 py-1.5 text-[10px] font-mono uppercase opacity-80">
+                              {msg.type === 'story_reply'
+                                ? `Membalas Story @${msg.sharedRef.authorHandle}`
+                                : msg.sharedRef.kind === 'reel'
+                                  ? `Reels · @${msg.sharedRef.authorHandle}`
+                                  : msg.sharedRef.kind === 'story'
+                                    ? `Story · @${msg.sharedRef.authorHandle}`
+                                    : `Postingan · @${msg.sharedRef.authorHandle}`}
+                            </div>
+                            {msg.sharedRef.previewUrl && (
+                              <div className="max-h-48 overflow-hidden bg-black">
+                                {msg.sharedRef.mediaKind === 'video' ? (
+                                  <video
+                                    src={msg.sharedRef.previewUrl}
+                                    muted
+                                    playsInline
+                                    className="w-full max-h-48 object-cover"
+                                  />
+                                ) : (
+                                  <SafeImage
+                                    src={msg.sharedRef.previewUrl}
+                                    alt=""
+                                    className="w-full max-h-48 object-cover"
+                                  />
+                                )}
+                              </div>
+                            )}
+                            {msg.sharedRef.caption && (
+                              <p className="px-3 py-2 text-[12px] line-clamp-2 opacity-90">
+                                {msg.sharedRef.caption}
+                              </p>
+                            )}
+                          </button>
+                        )}
+
                         {msg.type === 'photo' && msg.mediaAsset && (
-                          <div className="space-y-1.5">
-                            <SafeImage
-                              src={msg.mediaAsset.url}
-                              alt={msg.mediaAsset.fileName}
-                              className="rounded-xl max-h-72 w-full object-cover"
-                            />
-                            <p className="font-mono text-[9px] opacity-75 truncate">
-                              ASSET: {msg.mediaAsset.id}
-                            </p>
-                          </div>
+                          <SafeImage
+                            src={msg.mediaAsset.url}
+                            alt={msg.mediaAsset.fileName}
+                            className="rounded-xl max-h-72 w-full object-contain bg-black/10"
+                          />
                         )}
 
                         {msg.type === 'video' && msg.mediaAsset && (
-                          <div className="space-y-1.5">
-                            <video
-                              src={msg.mediaAsset.url}
-                              controls
-                              playsInline
-                              className="rounded-xl max-h-72 w-full bg-black"
-                            />
-                            <p className="font-mono text-[9px] opacity-75 truncate">
-                              ASSET: {msg.mediaAsset.id}
-                            </p>
-                          </div>
+                          <video
+                            src={msg.mediaAsset.url}
+                            controls
+                            playsInline
+                            className="rounded-xl max-h-72 w-full bg-black object-contain"
+                          />
                         )}
 
                         {msg.type === 'voice' && msg.mediaAsset && (
@@ -550,7 +586,7 @@ export function MessagesView({
               {uploading && (
                 <div className="mb-2 flex items-center gap-2 font-mono text-[11px] text-light-primary dark:text-dark-primary">
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Mengunggah ke repository GitHub...</span>
+                  <span>Mengirim media...</span>
                 </div>
               )}
 
@@ -684,7 +720,7 @@ export function MessagesView({
             <div className="max-h-72 overflow-y-auto divide-y divide-light-outline-variant/60 dark:divide-dark-outline-variant/60">
               {availableUsers.length === 0 ? (
                 <p className="p-6 text-center text-[13px] text-light-on-surface-variant">
-                  Belum ada pengguna lain yang terdaftar di database.
+                  Belum ada pengguna lain yang ditemukan.
                 </p>
               ) : (
                 availableUsers.map((u) => (

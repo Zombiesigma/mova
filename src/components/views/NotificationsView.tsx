@@ -78,7 +78,7 @@ export function NotificationsView({
               Notifikasi
             </h1>
             <p className="font-mono text-[10px] text-light-on-surface-variant mt-1">
-              AKTIVITAS REALTIME
+              AKTIVITAS TERBARU
             </p>
           </div>
         </div>

@@ -26,15 +26,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public render() {
     if (this.state.hasError) {
-      let friendly = this.state.message;
-      try {
-        const parsed = JSON.parse(this.state.message) as { error?: string; path?: string };
-        if (parsed.error) {
-          friendly = `Akses database bermasalah (${parsed.path || 'firestore'}): ${parsed.error}`;
-        }
-      } catch {
-        // plain error string
-      }
+      const friendly = 'Koneksi bermasalah. Silakan coba muat ulang halaman.';
 
       return (
         <div className="min-h-screen bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface flex items-center justify-center p-6">

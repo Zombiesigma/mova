@@ -52,7 +52,7 @@ export function AdminDashboardView({
   const handleAddFlag = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!flagName.trim()) return;
-    await onCreateFlag(flagName.trim(), flagMeta.trim() || 'Aktif di Firestore');
+    await onCreateFlag(flagName.trim(), flagMeta.trim() || 'Aktif');
     setFlagName('');
     setFlagMeta('');
   };
@@ -71,7 +71,7 @@ export function AdminDashboardView({
         <div>
           <h1 className="font-display text-[30px] leading-none">Admin & Moderasi</h1>
           <p className="font-mono text-[10px] text-light-on-surface-variant mt-1">
-            REALTIME FIREBASE DATABASE CONSOLE
+            PANEL MODERASI KOMUNITAS
           </p>
         </div>
       </header>
@@ -175,7 +175,7 @@ export function AdminDashboardView({
         {/* Feature flags */}
         <div className="rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low overflow-hidden">
           <div className="px-5 py-3.5 border-b border-light-outline-variant dark:border-dark-outline-variant">
-            <h2 className="text-[14px] font-semibold">Feature Flags (Firestore)</h2>
+            <h2 className="text-[14px] font-semibold">Konfigurasi Fitur</h2>
           </div>
 
           <form onSubmit={handleAddFlag} className="p-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-col sm:flex-row gap-2">

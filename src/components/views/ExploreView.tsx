@@ -262,7 +262,7 @@ export function ExploreView({
               type="submit"
               className="rounded-full bg-light-primary text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary py-2.5 text-[13px] font-semibold"
             >
-              Simpan ke Database
+              Simpan
             </button>
           </form>
         </div>

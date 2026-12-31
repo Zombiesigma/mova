@@ -126,7 +126,7 @@ export function CreatorDashboardView({
           <div className="flex items-center justify-between">
             <h2 className="text-[14px] font-semibold">Aktivitas 7 Hari Terakhir</h2>
             <span className="font-mono text-[10px] text-light-on-surface-variant">
-              DATA FIRESTORE
+              RINGKASAN
             </span>
           </div>
           <div className="grid grid-cols-7 gap-3 items-end h-40">

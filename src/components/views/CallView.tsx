@@ -118,7 +118,7 @@ export function CallView({ call, currentUid, onAccept, onEndCall }: CallViewProp
       <div className="flex items-center justify-between">
         <div className="inline-flex items-center gap-2 font-mono text-[11px] text-dark-on-surface-variant">
           <Lock className="w-3.5 h-3.5" />
-          <span>SESI FIRESTORE</span>
+          <span>PANGGILAN MOVA</span>
         </div>
         <span className="font-mono text-[12px] tabular-nums text-dark-on-surface-variant">
           {call.status === 'active'
